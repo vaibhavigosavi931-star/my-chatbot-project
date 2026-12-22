@@ -1,0 +1,13 @@
+{
+  "name": "minimal-ai-chatbot",
+  "version": "1.0.0",
+  "description": "A clean, minimal general-purpose AI assistant chatbot with real-time streaming.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/server.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Assistant</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="authScreen" class="auth-screen" hidden>
+    <button id="authThemeBtn" class="icon-btn auth-theme-btn" type="button" title="Toggle theme" aria-label="Toggle theme">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"/>
+        <path d="M12 2v2M12 20v2m-7.07-15.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2m-14.66 6.66-1.41 1.41m14.14-14.14-1.41 1.41"/>
+      </svg>
+    </button>
+
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="empty-mark" aria-hidden="true">✦</div>
+        <h1 id="authHeading">Welcome back</h1>
+        <p id="authSubtitle">Sign in to access your saved chats and PDFs.</p>
+      </div>
+
+      <div class="segmented auth-tabs" role="tablist">
+        <button id="authTabLogin" type="button" class="seg-btn active" data-auth-mode="login">Log in</button>
+        <button id="authTabSignup" type="button" class="seg-btn" data-auth-mode="signup">Sign up</button>
+      </div>
+
+      <form id="authForm" class="auth-form">
+        <div id="authNameField" class="field" hidden>
+          <label for="authNameInput">Name</label>
+          <input id="authNameInput" type="text" placeholder="Your name" autocomplete="name" />
+        </div>
+
+        <div class="field">
+          <label for="authEmailInput">Email</label>
+          <input id="authEmailInput" type="email" placeholder="you@example.com" autocomplete="email" required />
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <label for="authPasswordInput">Password</label>
+            <button id="forgotPasswordBtn" class="btn-link" type="button">Forgot?</button>
+          </div>
+          <input id="authPasswordInput" type="password" placeholder="At least 6 characters" autocomplete="current-password" minlength="6" required />
+        </div>
+
+        <div id="authFeedback" class="auth-feedback" hidden></div>
+
+        <button id="authSubmitBtn" class="btn-primary auth-submit" type="submit">Log in</button>
+      </form>
+
+      <div class="auth-divider"><span>or</span></div>
+
+      <button id="googleAuthBtn" class="btn-google" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+        </svg>
+        <span>Continue with Google</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="app" class="app" hidden>
+    <div id="sidebarBackdrop" class="sidebar-backdrop" hidden></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="Conversations">
+      <div class="sidebar-header">
+        <button id="newChatSidebarBtn" class="btn-new-chat" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+          <span>New chat</span>
+        </button>
+      </div>
+      <div id="chatList" class="chat-list" role="list"></div>
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div id="userAvatar" class="user-avatar">U</div>
+          <div class="user-meta">
+            <div id="userNameLabel" class="user-name">User</div>
+            <div id="userEmailLabel" class="user-email"></div>
+          </div>
+          <button id="logoutBtn" class="icon-btn" type="button" title="Log out" aria-label="Log out">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <main id="mainArea" class="main">
+      <div id="dropOverlay" class="drop-overlay" hidden>
+        <div class="drop-overlay-card">
+          <strong>Drop PDF, image, or text file</strong>
+          <span>Ask questions about documents, diagrams, or code</span>
+        </div>
+      </div>
+
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="toggleSidebarBtn" class="icon-btn" type="button" title="Toggle sidebar" aria-label="Toggle sidebar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2"/>
+              <path d="M9 4v16"/>
+            </svg>
+          </button>
+          <button id="modelBadgeBtn" class="model-pill" type="button" title="AI Settings">
+            <span id="statusDot" class="status-dot"></span>
+            <span id="modelLabel">Assistant</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="topbar-right">
+          <button id="newChatTopBtn" class="icon-btn" type="button" title="New chat (Ctrl+K)" aria-label="New chat">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9"/>
+              <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+            </svg>
+          </button>
+          <button id="themeToggleBtn" class="icon-btn" type="button" title="Toggle theme" aria-label="Toggle theme">
+            <svg id="themeIconSun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2m-7.07-15.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2m-14.66 6.66-1.41 1.41m14.14-14.14-1.41 1.41"/>
+            </svg>
+            <svg id="themeIconMoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+          </button>
+          <button id="settingsBtn" class="icon-btn" type="button" title="Settings & Appearance" aria-label="Settings">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <section id="messagesViewport" class="messages-viewport" aria-live="polite">
+        <div id="emptyState" class="empty-state">
+          <div class="empty-mark" aria-hidden="true">✦</div>
+          <h1 class="empty-title">How can I help?</h1>
+          <div id="setupNotice" class="setup-notice" hidden>
+            <span>Connect a Gemini, OpenAI-compatible, or local Ollama model to begin.</span>
+            <button id="openSetupBtn" class="setup-link-btn" type="button">Configure AI</button>
+          </div>
+          <div class="starter-grid">
+            <button class="starter-chip" type="button" data-prompt="Explain how neural networks learn in simple terms.">Explain neural networks simply</button>
+            <button class="starter-chip" type="button" data-action="upload-pdf">Upload a PDF to study &amp; ask questions</button>
+            <button class="starter-chip" type="button" data-action="upload-image">Upload an image or chart to analyze</button>
+            <button class="starter-chip" type="button" data-prompt="Write a clean Python function to parse and summarize a CSV file.">Write a Python CSV script</button>
+          </div>
+        </div>
+
+        <div id="messagesList" class="messages-list" hidden></div>
+      </section>
+
+      <footer class="composer-wrap">
+        <div id="pdfBar" class="pdf-bar" hidden></div>
+
+        <form id="composerForm" class="composer" autocomplete="off">
+          <div id="attachmentPreview" class="attachment-preview" hidden></div>
+          <div id="imageQuickActions" class="quick-actions" hidden>
+            <button class="quick-chip" type="button" data-img-prompt="Explain this diagram or image clearly.">Explain diagram</button>
+            <button class="quick-chip" type="button" data-img-prompt="Extract all readable text from this image accurately.">Extract text (OCR)</button>
+            <button class="quick-chip" type="button" data-img-prompt="Analyze this chart and summarize the key trends and values.">Analyze chart</button>
+          </div>
+          <div class="composer-row">
+            <input id="fileInput" type="file" hidden multiple accept=".pdf,application/pdf,image/*,.txt,.md,.csv,.json,.py,.js,.ts,.html,.css,.xml,.yaml,.yml,.log" />
+            <button id="attachBtn" class="icon-btn composer-attach" type="button" title="Attach PDF, image, or text file" aria-label="Attach file">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+              </svg>
+            </button>
+            <textarea
+              id="promptInput"
+              class="prompt-input"
+              rows="1"
+              placeholder="Message, paste image, or drop a PDF..."
+              aria-label="Message assistant"
+            ></textarea>
+            <button id="sendBtn" class="send-btn" type="submit" title="Send" aria-label="Send message" disabled>
+              <svg id="sendIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 19V5M5 12l7-7 7 7"/>
+              </svg>
+              <svg id="stopIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden>
+                <rect x="6" y="6" width="12" height="12" rx="2"/>
+              </svg>
+            </button>
+          </div>
+        </form>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Settings & Customization Modal -->
+  <div id="settingsModal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-header">
+        <h2 id="settingsTitle">Settings</h2>
+        <button id="closeSettingsBtn" class="icon-btn" type="button" aria-label="Close settings">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-tabs" role="tablist">
+        <button class="modal-tab active" type="button" role="tab" data-tab="ai">AI Provider</button>
+        <button class="modal-tab" type="button" role="tab" data-tab="appearance">Appearance</button>
+        <button class="modal-tab" type="button" role="tab" data-tab="database">Database</button>
+      </div>
+
+      <form id="settingsForm" class="modal-body">
+        <div class="tab-panel" data-panel="ai">
+          <div class="field">
+            <label for="providerSelect">Provider</label>
+            <select id="providerSelect">
+              <option value="gemini">Google Gemini</option>
+              <option value="openai">OpenAI / Compatible API</option>
+              <option value="ollama">Ollama (Local, no key)</option>
+            </select>
+          </div>
+
+          <div id="apiKeyField" class="field">
+            <div class="field-row">
+              <label for="apiKeyInput">API Key</label>
+              <span id="keyStatusHint" class="field-hint"></span>
+            </div>
+            <div class="input-with-action">
+              <input id="apiKeyInput" type="password" placeholder="Paste API key..." autocomplete="off" />
+              <button id="clearKeyBtn" class="btn-subtle" type="button" hidden>Clear</button>
+            </div>
+          </div>
+
+          <div id="baseUrlField" class="field">
+            <label for="baseUrlInput">Base URL</label>
+            <input id="baseUrlInput" type="url" placeholder="https://..." />
+          </div>
+
+          <div class="field">
+            <div class="field-row">
+              <label for="modelInput">Model</label>
+              <button id="refreshModelsBtn" class="btn-link" type="button">Refresh list</button>
+            </div>
+            <input id="modelInput" list="modelSuggestions" placeholder="e.g. gemini-3.1-flash-lite" />
+            <datalist id="modelSuggestions"></datalist>
+          </div>
+
+          <div class="field">
+            <label for="systemPromptInput">System Prompt</label>
+            <textarea id="systemPromptInput" rows="3" placeholder="Instructions for how the AI behaves..."></textarea>
+          </div>
+        </div>
+
+        <div class="tab-panel" data-panel="appearance" hidden>
+          <div class="field">
+            <label>Theme</label>
+            <div class="segmented" id="themeSegment">
+              <button type="button" class="seg-btn" data-theme-choice="system">System</button>
+              <button type="button" class="seg-btn" data-theme-choice="light">Light</button>
+              <button type="button" class="seg-btn" data-theme-choice="dark">Dark</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Accent Color</label>
+            <div class="swatch-row" id="accentSwatches">
+              <button type="button" class="swatch-btn" data-accent="mono" title="Monochrome"><span class="swatch-dot swatch-mono"></span>Mono</button>
+              <button type="button" class="swatch-btn" data-accent="indigo" title="Indigo"><span class="swatch-dot swatch-indigo"></span>Indigo</button>
+              <button type="button" class="swatch-btn" data-accent="blue" title="Blue"><span class="swatch-dot swatch-blue"></span>Blue</button>
+              <button type="button" class="swatch-btn" data-accent="emerald" title="Emerald"><span class="swatch-dot swatch-emerald"></span>Emerald</button>
+              <button type="button" class="swatch-btn" data-accent="rose" title="Rose"><span class="swatch-dot swatch-rose"></span>Rose</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Text Size</label>
+            <div class="segmented" id="fontSizeSegment">
+              <button type="button" class="seg-btn" data-fontsize="14">Compact</button>
+              <button type="button" class="seg-btn" data-fontsize="15">Default</button>
+              <button type="button" class="seg-btn" data-fontsize="16">Large</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Chat Width</label>
+            <div class="segmented" id="widthSegment">
+              <button type="button" class="seg-btn" data-width="720">Focused</button>
+              <button type="button" class="seg-btn" data-width="920">Wide</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel" data-panel="database" hidden>
+          <div class="info-banner">
+            <strong>Active storage:</strong> <span id="storageModeLabel">SQLite (local)</span>
+            <p>All chats and PDFs are isolated per signed-in Firebase account. Choose local SQLite, Firebase Firestore, or Supabase.</p>
+          </div>
+          <div class="field">
+            <label class="checkbox-row">
+              <input id="useFirestoreToggle" type="checkbox" />
+              <span>Use Firebase Cloud Firestore (instead of local SQLite)</span>
+            </label>
+          </div>
+          <div class="field">
+            <label for="supabaseUrlInput">Supabase Project URL (optional)</label>
+            <input id="supabaseUrlInput" type="url" placeholder="https://your-project.supabase.co" />
+          </div>
+          <div class="field">
+            <div class="field-row">
+              <label for="supabaseKeyInput">Supabase Key</label>
+              <span id="supabaseKeyHint" class="field-hint"></span>
+            </div>
+            <div class="input-with-action">
+              <input id="supabaseKeyInput" type="password" placeholder="Service role or anon key..." autocomplete="off" />
+              <button id="clearSupabaseBtn" class="btn-subtle" type="button" hidden>Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="settingsError" class="form-error" hidden></div>
+
+        <div class="modal-footer">
+          <button id="cancelSettingsBtn" class="btn-secondary" type="button">Cancel</button>
+          <button id="saveSettingsBtn" class="btn-primary" type="submit">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Source Excerpt Modal -->
+  <div id="sourceModal" class="modal-backdrop" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="sourceModalTitle">
+      <div class="modal-header">
+        <h2 id="sourceModalTitle">Source</h2>
+        <button id="closeSourceBtn" class="icon-btn" type="button" aria-label="Close source">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div id="sourceModalBody" class="source-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox -->
+  <div id="imageModal" class="modal-backdrop" hidden>
+    <img id="imageModalPreview" class="lightbox-img" alt="Preview" />
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
